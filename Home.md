@@ -6,7 +6,7 @@
 1. [Problem Description](#problem-description)
 2. [Background Information](#background-information)
 3. [Hardware Description](#hardware-description)
-4. [Software / Verilog Architecture](#verilog-architecture)
+4. [Verilog Architecture](#verilog-architecture)
 5. [Gameplay Logic](#gameplay-logic)
 6. [Results](#results)
 7. [Conclusion](#conclusion)
@@ -18,7 +18,7 @@
 ## Problem Description
 This project aimed to design and implement a fully hardware-driven, real-time rhythm game on the DE1-SoC FPGA using only Verilog. Unlike software-driven game engines, the system performs all rendering, timing, object movement, collision detection, scoring, difficulty scaling, and game-state control entirely in synchronous digital circuitry—without a processor, firmware, or stored program execution.
 
-The core objective was to generate a stable **640×480 @ 60 Hz VGA video stream** and compute gameplay updates at a deterministic **60 Hz frame rate**, while rendering pixels at ~25 MHz. The game implements four note lanes, falling notes, hit-window detection (Perfect/Good/OK/Miss), a scoring and penalty system, dynamic difficulty, combo multipliers, and a 3-minute countdown timer. The player must reach **255 points (8-bit max)** before the timer expires to win.
+The core objective was to generate a stable **640×480 @ 60 Hz VGA video stream** and compute gameplay updates at a deterministic **60 Hz frame rate**, while rendering pixels at  approximately 25 MHz. The game implements four note lanes, falling notes, hit-window detection (Perfect/Good/OK/Miss), a scoring and penalty system, dynamic difficulty, combo multipliers, and a 3-minute countdown timer. The player must reach **255 points (8-bit max)** before the timer expires to win.
 
 This design demonstrates the complexity achievable with pure hardware logic, requiring careful partitioning between **pixel-rate (25 MHz)** operations and **frame-rate (60 Hz)** logic updates. The system must run glitch-free for the entire 180-second cycle with no timing violations, making it a practical exercise in hardware timing, FPGA-based real-time systems, and digital graphics pipelines.
 
