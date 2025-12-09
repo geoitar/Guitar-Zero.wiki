@@ -5,14 +5,13 @@
 ## Table of Contents
 1. [Problem Description](#problem-description)
 2. [Background Information](#background-information)
-3. [System Design Overview](#system-design-overview)
-4. [Hardware Description](#hardware-description)
-5. [Software / Verilog Architecture](#verilog-architecture)
-6. [Gameplay Logic](#gameplay-logic)
-7. [Results](#results)
-8. [Conclusion](#conclusion)
-9. [Media Documentation](#media-documentation)
-10. [Citations & Inspirations](#citations--inspirations)
+3. [Hardware Description](#hardware-description)
+4. [Software / Verilog Architecture](#verilog-architecture)
+5. [Gameplay Logic](#gameplay-logic)
+6. [Results](#results)
+7. [Conclusion](#conclusion)
+8. [Media Documentation](#media-documentation)
+9. [Citations & Inspirations](#citations--inspirations)
 
 ## Problem Description
 The purpose of this project was to design and implement a real-time rhythm game
