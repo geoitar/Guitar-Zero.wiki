@@ -206,7 +206,7 @@ Timer hits zero before score bar reaches max.
 ---
 
 ## Conclusion
-This final project demonstrates a fully hardware-implemented rhythm game designed entirely in Verilog. All game mechanics—including rendering, movement, input detection, scoring, and difficulty—are controlled through digital logic rather than software. The architecture provides a strong foundation for future expansion, including:
+This ECE 287 final project demonstrates a fully hardware-driven rhythm game based entirely in Verilog. All game mechanics including rendering, logic, movement, hit and input detection, scoring, and difficulty are purely controlled through digital logic. The architecture for our code also allows for a plethora of future expansions or add-ons, including:
 
 - Audio playback  
 - Hold notes  
@@ -214,7 +214,7 @@ This final project demonstrates a fully hardware-implemented rhythm game designe
 - Custom song support  
 - Difficulty presets  
 
-The project illustrates mastery of VGA systems, synchronous logic design, FSM behavior, and hardware optimization—key learning outcomes for ECE 287.
+The project displays an understanding of *implementing VGA*, a comprehension of Verilog given the *600+ lines of code*, and shows the real-time applications for digital systems design by demonstrating (to some degree) a *mainstream video game*.
 
 ---
 
@@ -224,7 +224,7 @@ The project illustrates mastery of VGA systems, synchronous logic design, FSM be
 [ECE 287: Guitar Zero Full Gameplay](https://youtu.be/rTtvYkgnA-M)
 
 ### Pictures  
-See project repository for images and build documentation.
+See project repository for specific images and build documentation otherwise refer to the hyperlinks for visuals.
 
 ---
 
@@ -234,5 +234,5 @@ See project repository for images and build documentation.
 Inspired by rhythm games including Guitar Hero and Piano Tiles.
 
 ### Code Assistance  
-Assistance used for conceptual structuring, timing logic reasoning, and optimization of rendering logic.
+Heavy assistance and incorporation from ChatGPT: Artificial Intelligence.
 
