@@ -3,7 +3,7 @@
 ### Authors: Ashton Geoit and Naveen Gnanavelan
 
 ## Table of Contents
-1. [High-Level Problem Description](#problem-description)
+1. [Problem Description](#problem-description)
 2. [Background Information](#background-information)
 3. [System Design Overview](#system-design-overview)
 4. [Hardware Description](#hardware-description)
