@@ -56,8 +56,8 @@ DE1-SoC FPGA development board
 50 MHz system clock
 
 ### Inputs
-- KEY0–KEY3: gameplay buttons
-- SW9: reset (flip on and off)
+- KEY0–KEY3: gameplay buttons | [Push Buttons Video](https://youtu.be/YEFdc6mo91c)
+- SW9: reset (flip on and off) | [Reset Switch Video](https://youtu.be/oMPk7HyJsf4)
 
 ### Outputs
 - VGA: R, G, B, HSYNC, VSYNC, BLANK, SYNC, CLOCK  
@@ -120,7 +120,7 @@ Base values:
 - OK = 0 (Green Score Bar)
 - Miss = -2 (Grey Score Bar)
 
-Combo multiplier:
+Combo multiplier | [Video of Combo Meter](https://youtu.be/R4a2Av4orGw):
 - Combo ≥ 10 Consecutive Hits → ×1.1  
 - Combo ≥ 20 Consecutive Hits → ×1.2  
 
@@ -142,8 +142,8 @@ Timer on the top reaches zero before bar fills (lack of completion after 3 minut
 
 ### End Screen
 Displays a large “END” in:
-- Green (win)  
-- Red (lose)  
+- [Green (win)](https://youtu.be/DeFnAsoOzzY)
+- [Red (lose)](https://youtu.be/gykItCjRe9s)  
 
 ## Results
 
