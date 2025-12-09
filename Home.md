@@ -188,7 +188,7 @@ This final project showcases:
 ## Media Documentation
 
 Embedded YouTube demo of the project:
-[https://youtu.be/rTtvYkgnA-M]
+[ECE 287: Guitar Zero Full Gameplay](https://youtu.be/rTtvYkgnA-M)
 
 Pictures:
 - Refer to repository
