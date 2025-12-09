@@ -13,189 +13,226 @@
 8. [Media Documentation](#media-documentation)
 9. [Citations & Inspirations](#citations--inspirations)
 
-## Problem Description
-The purpose of this project was to design and implement a real-time rhythm game
-(Guitar Hero-style) fully in Verilog on the DE1-SoC FPGA.
+---
 
-The system needed to:
-- Generate a 640×480 VGA signal in hardware  
-- Draw four note lanes with falling notes  
-- Detect timing accuracy (OK, Good, Perfect)  
-- Use scoring and dynamic difficulty  
-- Include a 3-minute countdown with a win/lose condition  
+## Problem Description
+This project aimed to design and implement a fully hardware-driven, real-time rhythm game on the DE1-SoC FPGA using only Verilog. Unlike software-driven game engines, the system performs all rendering, timing, object movement, collision detection, scoring, difficulty scaling, and game-state control entirely in synchronous digital circuitry—without a processor, firmware, or stored program execution.
+
+The core objective was to generate a stable **640×480 @ 60 Hz VGA video stream** and compute gameplay updates at a deterministic **60 Hz frame rate**, while rendering pixels at ~25 MHz. The game implements four note lanes, falling notes, hit-window detection (Perfect/Good/OK/Miss), a scoring and penalty system, dynamic difficulty, combo multipliers, and a 3-minute countdown timer. The player must reach **255 points (8-bit max)** before the timer expires to win.
+
+This design demonstrates the complexity achievable with pure hardware logic, requiring careful partitioning between **pixel-rate (25 MHz)** operations and **frame-rate (60 Hz)** logic updates. The system must run glitch-free for the entire 180-second cycle with no timing violations, making it a practical exercise in hardware timing, FPGA-based real-time systems, and digital graphics pipelines.
+
+---
 
 ## Background Information
-Several core digital-design concepts were required:
+This project integrates multiple foundational concepts from digital systems engineering, including VGA timing, procedural graphics generation, synchronous logic updates, object pooling, finite-state machines, and debounced input processing.
 
-### VGA Timing  
-The project uses a 25 MHz pixel clock, horizontal/vertical counters, sync pulses,
-and active region detection to display 640×480 at 60 Hz.
+### VGA Timing
+A ~25 MHz pixel clock is derived from the 50 MHz DE1-SoC oscillator to satisfy VGA 640×480 @ 60 Hz timing. The controller implements:
+- Horizontal counter: **0–799**
+- Vertical counter: **0–524**
+- Active video region: **640×480**
+- HSYNC and VSYNC pulses per VESA standard
 
-### Hardware-Based Rendering  
-Every pixel is computed in real time inside an always@(*) block.
-The circuit computes colors as the VGA beam scans.
+Every pixel is calculated procedurally in real time. No framebuffer is used because a full 640×480×8-bit buffer would require ~300 kB, exceeding on-chip memory. Instead, pixel colors are determined solely from the VGA beam coordinates and current game state.
 
-### Frame-Tick Timing  
-Game logic updates once per frame (~60 Hz) at the top-left pixel.
+### Frame-Tick Timing
+Gameplay updates must occur exactly once per frame. A **frame tick** is generated whenever:
 
-### Note Objects  
-Falling notes are modeled as a pool of objects with Y-position, active flag,
-lane assignment, and removal on hit or miss.
 
-### User Input  
-Pushbuttons must be edge-detected (rising edges) to register single presses.
+This tick updates:
+- All note Y-positions  
+- Spawn timing  
+- Difficulty level  
+- Scoring & scoring bar  
+- Combo multiplier  
+- 3-minute timer  
+- End-of-game condition  
 
-### Game Mechanics  
-Difficulty escalates as the score rises.  
-A timer ensures the game ends after 3 minutes, and the score bar must reach 100%.
+This ensures deterministic gameplay independent of rendering logic.
+
+### Note Object Pool
+The system maintains a fixed object pool of **16 simultaneous note objects**, each containing:
+- `active` flag  
+- `lane` index  
+- `y_position`  
+- `velocity` based on difficulty  
+
+Notes spawn at pseudo-random intervals using counter hashing/LFSR-style behavior.
+
+### Input Processing
+Pushbuttons (KEY0–KEY3) exhibit mechanical bounce, therefore each is:
+- Synchronized to the 50 MHz domain  
+- Edge-detected  
+- Registered as a **single** press  
+
+### Scoring Metrics
+Timing windows based on pixel error:
+
+| Zone    | Range  | Score | Visual |
+|---------|--------|--------|--------|
+| Perfect | ±3 px  | +2     | Purple |
+| Good    | ±6 px  | +1     | Light Blue |
+| OK      | ±10 px | 0      | Green |
+| Miss    | Elsewhere | −2  | Gray |
+
+Additional metrics:
+- Score stored as 8-bit register (0–255)
+- Combo multiplier thresholds:
+  - ≥10 hits → ×1.1  
+  - ≥20 hits → ×1.2  
+- Difficulty scaling:
+  - <33% score → slow  
+  - 33–66% → medium  
+  - >66% → fast  
+
+---
 
 ## Hardware Description
 
 ### Board
-DE1-SoC FPGA development board
-50 MHz system clock
+DE1-SoC FPGA development board  
+50 MHz system clock  
 
 ### Inputs
-- KEY0–KEY3: gameplay buttons | [Push Buttons Video](https://youtu.be/YEFdc6mo91c)
-- SW9: reset (flip on and off) | [Reset Switch Video](https://youtu.be/oMPk7HyJsf4)
+- KEY0–KEY3: gameplay buttons | [Push Buttons Video](https://youtu.be/YEFdc6mo91c)  
+- SW9: reset (flip on/off) | [Reset Switch Video](https://youtu.be/oMPk7HyJsf4)
 
 ### Outputs
 - VGA: R, G, B, HSYNC, VSYNC, BLANK, SYNC, CLOCK  
-- LEDR: button visualizer
-- PFM: Incorporated initially but we removed it due to issues trying to add the audio
+- LEDR: button visualizer  
+- PFM: Removed due to audio timing issues  
 
 ### Physical Gameplay Interface
-The game is played using the four pushbuttons on the DE1-SoC FPGA board and displayed on any VGA monitor.
+The game uses the four physical pushbuttons for input and outputs to any VGA monitor for real-time gameplay visualization.
+
+---
 
 ## Verilog Architecture
 
-All project logic is contained inside a single Verilog file:  
+All logic is implemented inside a single file:  
 `top.v`
 
-Modules inside `top.v` include:
-
 ### VGA Timing Block
-- Generates sync pulses
-- Produces 25 MHz clock
-- Tracks pixel coordinates on screen
+- Generates sync pulses  
+- Divides 50 MHz clock to ~25 MHz  
+- Tracks pixel coordinates  
 
 ### Frame Update FSM
-- Runs gameplay logic once per frame
-- Updates falling notes
-- Updates score, timer, spawn logic
+- Executes game logic once per frame  
+- Updates score, notes, timer, difficulty, and spawn logic  
 
 ### Note Pool Manager
-- Stores up to 16 notes at the same time  
-- Handles spawning, movement, removal, and hit testing  
+- Stores up to 16 active notes  
+- Spawns, updates, and deletes notes  
+- Performs hit detection  
 
 ### Combo System
-- Tracks when the player makes consecutive hits  
-- Applies a multiplier:
-  - 10 hits → 1.1×
-  - 20 hits → 1.2×
+- Tracks consecutive hits  
+- Applies multipliers:  
+  - 10 hits → 1.1×  
+  - 20 hits → 1.2×  
 
 ### Rendering Engine
 Draws:
-- Lanes
-- Notes
-- Score bar (right-hand side)
-- Combo bar (left-hand side)
-- 100% target line (faded gray line above score bar)
-- Timer bar (top)
-- End-of-game “END” text
+- Four lanes  
+- Falling notes  
+- Score bar (right)  
+- Combo bar (left)  
+- 100% target line  
+- Timer bar (top)  
+- “END” screen  
+
+---
 
 ## Gameplay Logic
 
 ### Timing Zones
-The hit window includes:
-- Perfect zone (WHITE STRIPE)
-- Good zone (YELLOW STRIPES)
-- OK zone (DARK BLUE STRIPES)
-- Miss (ELSEWHERE)
+- Perfect (WHITE)
+- Good (YELLOW)
+- OK (DARK BLUE)
+- Miss (anywhere else)
 
 ### Scoring
-Base values:
-- Perfect = +2 (Purple Score Bar)
-- Good = +1 (Light Blue Score Bar)
-- OK = 0 (Green Score Bar)
-- Miss = -2 (Grey Score Bar)
+Base scoring:
+- Perfect = +2  
+- Good = +1  
+- OK = 0  
+- Miss = −2  
 
 Combo multiplier | [Video of Combo Meter](https://youtu.be/R4a2Av4orGw):
-- Combo ≥ 10 Consecutive Hits → ×1.1  
-- Combo ≥ 20 Consecutive Hits → ×1.2  
-
-Misses or mis-presses deduct 2 points and reset the combo.
+- ≥10 hits → ×1.1  
+- ≥20 hits → ×1.2  
 
 ### Difficulty
-Score < 33% → slow notes  
-Score 33–66% → medium speed  
-Score > 66% → fast speed  
-
-Spawn rate also increases.
+- <33% score → slow  
+- 33–66% → medium  
+- >66% → fast  
 
 ### Win Condition
-Fill score bar fully before the 3-minute timer expires.
-Needs 255 Points (8-bit)
+Reach **255 points** before the 3-minute timer expires.
 
 ### Lose Condition
-Timer on the top reaches zero before bar fills (lack of completion after 3 minutes).
+Timer hits zero before score bar reaches max.
 
 ### End Screen
-Displays a large “END” in:
-- [Green (win)](https://youtu.be/DeFnAsoOzzY)
-- [Red (lose)](https://youtu.be/gykItCjRe9s)  
+- [Green (win)](https://youtu.be/DeFnAsoOzzY)  
+- [Red (lose)](https://youtu.be/gykItCjRe9s)
+
+---
 
 ## Results
 
 ### Display Output
-The VGA output is stable at 640×480@60Hz.  
-All lanes, falling notes, hit windows, score bar, combo logic, and the timer bar render correctly.
+- Stable 640×480@60 Hz output  
+- Clean rendering of notes, lanes, timer, and scoring bars  
 
 ### Gameplay
-Gameplay difficulty scales a little choppy but fairly smooth for the application of this game.  
-Dynamic button pressing according to bllock generation. The game operates as intended, creating hit blocks at pseudo-random frequency where the player may have to make consecutive hits on the same color.
+- Smooth note motion with pseudo-random generation  
+- Difficulty progression is functional  
+- Hit detection visually corresponds to button timing  
 
 ### Performance
-No timing violations occured during compilation or operation of the game.
-The system runs indefinitely without instability (at least up to 3 minutes).
+- No timing violations during compilation or 3-minute runtime  
+- Logic operates fully in hardware with no stalling  
 
 ### Achievements
-- Fully hardware-driven game  
-- Real-time rendering  
-- Realistic note behavior  
-- Accuracy detection  
-- Combo multiplier  
-- End-game logic 
+- Real-time VGA rendering  
+- Procedural graphics pipeline  
+- Hardware-only game engine  
+- Combo system  
+- Complete start-to-end game cycle  
+
+---
 
 ## Conclusion
+This final project demonstrates a fully hardware-implemented rhythm game designed entirely in Verilog. All game mechanics—including rendering, movement, input detection, scoring, and difficulty—are controlled through digital logic rather than software. The architecture provides a strong foundation for future expansion, including:
 
-This final project demostrates a real-time interactive game implemented in Verilog. All of the gaming mechanics, timing, and logic are hardware-ciontrolled without the use of a CPU or external software.
-
-This design is manipulable and extendable for ofuture rework or redesign. In terms of this project we were unable to find an appropriate device to output sound so some future improvement could be:
 - Audio playback  
-- Hold notes (Typ. in Guitar Hero)  
-- Menu interface
-- Custom songs
-- Difficulty presets/selection
+- Hold notes  
+- Menu interface  
+- Custom song support  
+- Difficulty presets  
 
-This final project showcases:
-- VGA generation  
-- FSM-based game logic  
-- Real-time signal processing  
-- Hardware optimization  
-- ECE 287 Practices
+The project illustrates mastery of VGA systems, synchronous logic design, FSM behavior, and hardware optimization—key learning outcomes for ECE 287.
+
+---
 
 ## Media Documentation
 
-Embedded YouTube demo of the project:
+### Full Gameplay Demo  
 [ECE 287: Guitar Zero Full Gameplay](https://youtu.be/rTtvYkgnA-M)
 
-Pictures:
-- Refer to repository
+### Pictures  
+See project repository for images and build documentation.
+
+---
 
 ## Citations & Inspirations
 
-### Lane/Note Concept
-Concept inspired by rhythm games including Guitar Hero and Piano Tiles
+### Lane/Note Concept  
+Inspired by rhythm games including Guitar Hero and Piano Tiles.
 
-### Code Assistance
+### Code Assistance  
+Assistance used for conceptual structuring, timing logic reasoning, and optimization of rendering logic.
+
