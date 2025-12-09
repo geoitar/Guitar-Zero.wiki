@@ -1,4 +1,4 @@
-## FPGA Rhythm Game (Final Project)
+## Guitar Zero (ECE 287: Final Project)
 ### DE1-SoC FPGA | Digital Systems Design  
 ### Authors: Ashton Geoit and Naveen Gnanavelan
 
