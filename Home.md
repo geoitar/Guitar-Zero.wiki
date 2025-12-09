@@ -3,16 +3,16 @@
 ### Authors: Ashton Geoit and Naveen Gnanavelan
 
 ## Table of Contents
-1. High-Level Problem Description  
-2. Background Information  
-3. System Design Overview  
-4. Hardware Description  
-5. Software / Verilog Architecture  
-6. Gameplay Logic  
-7. Results  
-8. Conclusion  
-9. Media Documentation  
-10. Citations & Inspirations  
+1. [High-Level Problem Description](#problem-description)
+2. [Background Information](#background-information)
+3. [System Design Overview](#system-design-overview)
+4. [Hardware Description](#hardware-description)
+5. [Software / Verilog Architecture](#verilog-architecture)
+6. [Gameplay Logic](#gameplay-logic)
+7. [Results](#results)
+8. [Conclusion](#conclusion)
+9. [Media Documentation](#media-documentation)
+10. [Citations & Inspirations](#citations--inspirations)
 
 ## Problem Description
 The purpose of this project was to design and implement a real-time rhythm game
