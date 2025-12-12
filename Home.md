@@ -20,7 +20,7 @@ The objective of this project was to design and implement a fully-hardware drive
 
 The primary goal was to develop a **640×480 @ 60 Hz VGA video stream** and compute the proper gamep[lay updates at **60 Hz frame rate**, while rendering the pixels at 25 MHz. The game incorporates four note lanes, falling notes generated pseudo-randomly, hit-window detection (Perfect/Good/OK/Miss), a scoring and deduction system, dynamic difficulty, combo multipliers, and a 3-minute countdown timer. The player must reach **255 points (8-bit max)** before the time runs out in order to win.
 
-This design portrays the capabilities that pure hardware has, requiring careful partitioning between the **pixel rate (25 MHz)** operations and frame-rate (60 Hz)** logic updates. The system needs to run glitch-free for the entirety of the 180-second game cycle with no timing violations, making it a very difficult exercise in terms of hardware timing, FGPA-based real-time systems, and digital graphics display.
+This design portrays the capabilities that pure hardware has, requiring careful partitioning between the **pixel rate (25 MHz)** operations and frame-rate (60 Hz) logic updates. The system needs to run glitch-free for the entirety of the 180-second game cycle with no timing violations, making it a very difficult exercise in terms of hardware timing, FGPA-based real-time systems, and digital graphics display.
 
 ---
 
